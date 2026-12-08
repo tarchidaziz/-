@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مَفْتُون | بوابة الممثلين</title>
+  <meta name="theme-color" content="#08111e" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Amiri:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-badge">الإنتاج الرسمي · جمعية DAIMON · بلدية البيضاء</div>
+      <div class="session-box">
+        <span id="sessionLabel" class="muted">غير مسجل الدخول</span>
+        <button id="loginOpen" type="button" class="primary">تسجيل الدخول</button>
+        <button id="logout" type="button" class="ghost hidden">خروج</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">DAIMON PRESENTS</div>
+      <h1>مَفْتُون</h1>
+      <p class="subtitle">بوابة الممثلين — ملفات الشخصيات وتعليمات الأداء ومسار الظهور في الحلقات.</p>
+    </section>
+
+    <section id="adminPanel" class="admin-panel hidden">
+      <div>
+        <strong>لوحة تحكم المخرج</strong>
+        <p class="muted">إضافة ملفات الممثلين وتعديل الحلقات والصور وربط الحسابات عبر البريد الإلكتروني.</p>
+      </div>
+      <button id="addActor" type="button" class="primary">＋ إضافة ممثل</button>
+    </section>
+
+    <section class="toolbar">
+      <h2>ملفات طاقم التمثيل</h2>
+      <p class="muted">اضغط على بطاقة الممثل لفتح ملف الشخصية.</p>
+      <input id="search" type="search" placeholder="ابحث باسم الممثل أو الشخصية..." autocomplete="off" />
+    </section>
+
+    <section id="grid" class="grid" aria-live="polite"></section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      مفتون · مسلسل درامي اجتماعي جزائري · إخراج طرشيد عبد العزيز · إنتاج جمعية DAIMON
+    </div>
+  </footer>
+
+  <!-- نافذة تسجيل الدخول -->
+  <div id="loginModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="modal-card small">
+      <div class="modal-head">
+        <h2 id="loginTitle">تسجيل الدخول</h2>
+        <button type="button" class="icon-btn" data-close="loginModal" aria-label="إغلاق">✕</button>
+      </div>
+      <form id="loginForm" class="form">
+        <label>
+          البريد الإلكتروني
+          <input id="email" type="email" required autocomplete="username" />
+        </label>
+        <label>
+          كلمة المرور
+          <input id="password" type="password" required autocomplete="current-password" />
+        </label>
+        <div id="loginError" class="error-msg"></div>
+        <div class="form-actions">
+          <button type="submit" class="primary">دخول</button>
+          <button type="button" class="ghost" data-close="loginModal">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة تفاصيل الممثل -->
+  <div id="actorModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <h2>ملف الشخصية</h2>
+        <button type="button" class="icon-btn" data-close="actorModal" aria-label="إغلاق">✕</button>
+      </div>
+      <div id="actorDetails"></div>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة / تعديل ممثل -->
+  <div id="editModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <h2 id="formTitle">إضافة ممثل</h2>
+        <button type="button" class="icon-btn" data-close="editModal" aria-label="إغلاق">✕</button>
+      </div>
+      <form id="actorForm" class="form">
+        <input id="actorId" type="hidden" />
+
+        <div class="form-grid">
+          <label>
+            اسم الممثل *
+            <input id="actorName" type="text" required />
+          </label>
+          <label>
+            اسم الشخصية *
+            <input id="actorRole" type="text" required />
+          </label>
+          <label>
+            تصنيف الدور
+            <input id="actorCategory" type="text" placeholder="مثال: دور رئيسي / ثانوي" />
+          </label>
+          <label>
+            البريد الإلكتروني للممثل
+            <input id="actorEmail" type="email" placeholder="actor@example.com" />
+          </label>
+          <label class="full">
+            أرقام الحلقات (مفصولة بفاصلة)
+            <input id="actorEpisodes" type="text" placeholder="مثال: 1, 2, 5, 10" />
+          </label>
+          <label class="full">
+            صورة الممثل (حد أقصى 5MB)
+            <input id="actorPhoto" type="file" accept="image/*" />
+            <img id="photoPreview" class="photo-preview hidden" alt="معاينة الصورة" />
+          </label>
+          <label class="full">
+            بطاقة الشخصية
+            <textarea id="actorCard" rows="2"></textarea>
+          </label>
+          <label class="full">
+            التعريف بالشخصية
+            <textarea id="actorBio" rows="3"></textarea>
+          </label>
+          <label class="full">
+            الطابع النفسي
+            <textarea id="actorPsych" rows="3"></textarea>
+          </label>
+          <label class="full">
+            طريقة الأداء
+            <textarea id="actorAct" rows="3"></textarea>
+          </label>
+          <label class="full">
+            تعليمات المخرج
+            <textarea id="actorDirector" rows="3"></textarea>
+          </label>
+          <label class="full">
+            ملاحظة
+            <textarea id="actorNote" rows="2"></textarea>
+          </label>
+        </div>
+
+        <div id="formError" class="error-msg"></div>
+
+        <div class="form-actions between">
+          <button id="deleteActor" type="button" class="danger hidden">حذف الممثل</button>
+          <div class="form-actions">
+            <button type="submit" class="primary">حفظ البيانات</button>
+            <button type="button" class="ghost" data-close="editModal">إلغاء</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
