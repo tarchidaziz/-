@@ -1,0 +1,10 @@
+{
+  "name": "مفتون - دليل الفنانين",
+  "short_name": "مفتون",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#08111e",
+  "theme_color": "#08111e",
+  "lang": "ar",
+  "dir": "rtl"
+}

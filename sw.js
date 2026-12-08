@@ -1,4 +1,4 @@
-const CACHE_NAME = "maftoun-shell-v1";
+const CACHE_NAME = "maftoun-shell-v2";
 const SHELL_FILES = ["./", "./index.html", "./style.css", "./config.js", "./app.js", "./manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
